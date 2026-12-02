@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local settings and logs
+.env
+*.log
+*.tmp
+
+# Captured/generated data
+dataset_mindvision/
+RoadDamageDataset/
+captures/
+recordings/
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+outputs/*
+!outputs/README.md
+
+# MindVision vendor SDK and binaries
+mvsdk.py
+*.dll
+*.lib
+*.pyd
+*.exe
+*.msi
+MindVision/
+SDK/

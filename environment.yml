@@ -1,0 +1,9 @@
+name: mindvision-road-acquisition
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy
+      - opencv-python==4.10.0.84

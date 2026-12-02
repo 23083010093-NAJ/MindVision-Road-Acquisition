@@ -1,0 +1,41 @@
+# Build output
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Compiled artifacts
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.obj
+
+# Vendor SDK files must not be committed (no redistribution permission)
+CameraApi.h
+CameraDefine.H
+CameraStatus.h
+MVCAMSDK*
+
+# Dataset images (saved to data/raw, never committed)
+data/raw/*
+data/processed/*
+!data/raw/README.md
+!data/processed/README.md
+outputs/*
+!outputs/README.md
+*.png
+*.bmp
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
