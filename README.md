@@ -102,8 +102,6 @@ CAPTURE_INTERVAL = 1.0
 
 `CAPTURE_INTERVAL` menentukan interval waktu antarpenyimpanan frame dalam detik. Contoh: `0.5` untuk setiap setengah detik, `1.0` untuk setiap satu detik, dan `2.0` untuk setiap dua detik.
 
-Implementasi saat ini menggunakan interval waktu. Pengambilan berdasarkan jarak kendaraan, integrasi GPS, pemicu berdasarkan deteksi kerusakan, dan pemeriksaan blur belum termasuk dalam implementasi ini.
-
 ## Lokasi hasil gambar
 
 Secara default, gambar disimpan di:
@@ -134,10 +132,6 @@ File `mvsdk.py`, DLL, driver, installer, dan contoh SDK vendor tidak disertakan 
 - [x] Kamera berhasil dibuka.
 - [x] Live preview berjalan pada komputer pengembang.
 - [x] Automatic capture berbasis interval berjalan pada komputer pengembang.
-- [ ] Distance-based sampling untuk kendaraan.
-- [ ] Integrasi GPS dan metadata lokasi.
-- [ ] Pemeriksaan blur dan duplikasi citra.
-- [ ] Pengujian lapangan pada kendaraan.
 
 ## Lisensi
 

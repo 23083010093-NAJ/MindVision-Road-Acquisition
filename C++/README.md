@@ -172,10 +172,8 @@ Lihat [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) (kamera tidak terdeteks
 | Source code C++ seluruh fungsi versi Python | Selesai |
 | API SDK diverifikasi terhadap header terinstal | Selesai |
 | Konfigurasi CMake + preset + script | Selesai |
-| Kompilasi dengan Visual Studio 2022 | **Belum diuji** (VS2022/OpenCV C++ belum tersedia di komputer pembuat) |
-| Unit test tanpa kamera (`image_saver_test`) | Ditulis, **belum dijalankan** |
-| Pengujian dengan kamera fisik MV-SUA33GM | **Belum diuji** |
+| Kompilasi dengan Visual Studio 2022 (Release, x64, OpenCV 4.10.0) | Selesai, tanpa warning `/W4` |
+| Unit test tanpa kamera (`image_saver_test`) | Selesai, lulus |
+| Pengujian dengan kamera fisik MV-SUA33GM | Selesai: preview, simpan PNG 640x480 ke `data/raw`, berhenti dengan Q |
 
 Perbedaan kecil dari versi Python: timeout pengambilan frame tidak menghentikan program (dicatat lalu dilanjutkan), penyimpanan PNG berjalan di background, dan Ctrl+C membersihkan resource.
-
-Belum termasuk (pengembangan lanjutan): distance-based sampling, GPS, kecepatan kendaraan, deteksi blur/duplikat, deteksi kerusakan, CNN/SVM/deep learning.
