@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)  # 3.21 for $<TARGET_RUNTIME_DLLS>
 
 project(MindVisionRoadAcquisition
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "MindVision automatic road image acquisition (C++ port)"
     LANGUAGES CXX)
 
