@@ -116,22 +116,7 @@ Hasil capture tidak dimasukkan ke repository GitHub secara default.
 
 ## Catatan distribusi SDK
 
-File `mvsdk.py`, DLL, driver, installer, dan contoh SDK vendor tidak disertakan dalam repository ini. Instal dan gunakan SDK sesuai ketentuan lisensi/distribusi MindVision. Jangan mengunggah komponen vendor ke GitHub tanpa memastikan izin redistribusinya.
-
-## Keamanan dan pengelolaan data
-
-- Jangan memasukkan nomor seri kamera atau informasi pribadi yang tidak diperlukan ke source code/README publik.
-- Jangan unggah kredensial, token, atau password.
-- Periksa ukuran dan isi dataset sebelum mengunggah.
-- Folder dataset lokal diabaikan oleh `.gitignore`.
-
-## Status pengembangan
-
-- [x] Kamera terdeteksi oleh MindVision SDK.
-- [x] SDK berhasil diinisialisasi.
-- [x] Kamera berhasil dibuka.
-- [x] Live preview berjalan pada komputer pengembang.
-- [x] Automatic capture berbasis interval berjalan pada komputer pengembang.
+File `mvsdk.py`, DLL, driver, installer, dan contoh SDK vendor tidak disertakan dalam repository ini. Instal dan gunakan SDK sesuai ketentuan lisensi/distribusi MindVision.
 
 ## Lisensi
 
