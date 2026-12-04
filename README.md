@@ -141,4 +141,4 @@ File `mvsdk.py`, DLL, driver, installer, dan contoh SDK vendor tidak disertakan 
 
 ## Lisensi
 
-Lisensi proyek belum ditetapkan. Tambahkan file `LICENSE` setelah pemilik repository menentukan lisensi. Lisensi proyek tidak mengubah lisensi SDK, driver, atau perangkat lunak MindVision.
+Proyek ini dirilis di bawah lisensi MIT. Lihat file [LICENSE](LICENSE). Lisensi proyek tidak mengubah lisensi SDK, driver, atau perangkat lunak MindVision.
