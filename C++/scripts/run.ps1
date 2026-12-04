@@ -9,16 +9,23 @@
 
 .EXAMPLE
     .\scripts\run.ps1
+.EXAMPLE
+    .\scripts\run.ps1 -Program MindVisionBenchmark 10   # benchmark 10 detik
 #>
+[CmdletBinding(PositionalBinding = $false)]  # extra arguments go to the program, not -SdkRoot
 param(
     [string]$SdkRoot = $(if ($env:MINDVISION_SDK_ROOT) { $env:MINDVISION_SDK_ROOT } else { "C:\Program Files (x86)\MindVision" }),
     [ValidateSet("Release", "Debug")]
-    [string]$Config = "Release"
+    [string]$Config = "Release",
+    [ValidateSet("MindVisionRoadAcquisition", "MindVisionBenchmark")]
+    [string]$Program = "MindVisionRoadAcquisition",
+    [Parameter(ValueFromRemainingArguments)]
+    [string[]]$ProgramArgs
 )
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
-$Exe = Join-Path $ProjectRoot "build\$Config\MindVisionRoadAcquisition.exe"
+$Exe = Join-Path $ProjectRoot "build\$Config\$Program.exe"
 
 if (-not (Test-Path $Exe)) {
     throw "Executable belum ada: $Exe. Jalankan .\scripts\build.ps1 terlebih dahulu."
@@ -30,5 +37,5 @@ if (-not (Test-Path (Join-Path $RuntimeDir "MVCAMSDK_X64.dll"))) {
 }
 
 $env:PATH = "$RuntimeDir;$env:PATH"   # only for this PowerShell process and its children
-& $Exe
+& $Exe @ProgramArgs
 exit $LASTEXITCODE

@@ -138,6 +138,8 @@ Arsitektur harus konsisten: compiler x64, OpenCV `x64\vc16`, dan `MVCAMSDK_X64.l
 
 `run.ps1` menambahkan `<SDK>\SDK\X64` ke PATH hanya untuk proses tersebut. Jika menjalankan langsung `.\build\Release\MindVisionRoadAcquisition.exe`, folder tersebut harus sudah ada di PATH. DLL OpenCV disalin otomatis ke folder executable saat build.
 
+Benchmark kecepatan tangkap (tanpa simpan gambar, eksposur 3 ms, preview tiap 20 frame): `.\scripts\run.ps1 -Program MindVisionBenchmark [detik] [eksposur_ms]`. Hasil perbandingan dengan Python ada di [../docs/BENCHMARK.md](../docs/BENCHMARK.md).
+
 ## 13. Konfigurasi interval capture
 
 Ubah konstanta di [include/CameraConfig.hpp](include/CameraConfig.hpp), lalu build ulang:

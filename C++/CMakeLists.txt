@@ -14,7 +14,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 option(MVROAD_BUILD_TESTS "Build the camera-free unit test for ImageSaver" ON)
 
 # OpenCV: point -DOpenCV_DIR (or the OpenCV_DIR environment variable) at <opencv>/build
-find_package(OpenCV 4 REQUIRED COMPONENTS core imgcodecs highgui)
+find_package(OpenCV 4 REQUIRED COMPONENTS core imgcodecs imgproc highgui)
 message(STATUS "OpenCV ${OpenCV_VERSION} found in ${OpenCV_DIR}")
 
 # MindVision SDK: point -DMINDVISION_SDK_ROOT at the SDK installation folder
@@ -50,6 +50,17 @@ add_custom_command(TARGET MindVisionRoadAcquisition POST_BUILD
 set_target_properties(MindVisionRoadAcquisition PROPERTIES
     VS_DEBUGGER_ENVIRONMENT "PATH=${MINDVISION_RUNTIME_DIR};%PATH%")
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT MindVisionRoadAcquisition)
+
+# Capture-speed benchmark (no saving, preview every 20 frames); see docs/BENCHMARK.md
+add_executable(MindVisionBenchmark src/benchmark.cpp src/CameraManager.cpp)
+target_include_directories(MindVisionBenchmark PRIVATE include)
+target_link_libraries(MindVisionBenchmark PRIVATE MindVision::SDK ${OpenCV_LIBS})
+target_compile_definitions(MindVisionBenchmark PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
+    "MVROAD_SAVE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/data/raw\"")
+add_custom_command(TARGET MindVisionBenchmark POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:MindVisionBenchmark> $<TARGET_FILE_DIR:MindVisionBenchmark>
+    COMMAND_EXPAND_LISTS)
 
 if(MVROAD_BUILD_TESTS)
     enable_testing()

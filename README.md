@@ -40,9 +40,11 @@ Paket ini berisi source code dan dokumentasi. Hasil pada komputer lain dapat ber
 MindVision-Road-Acquisition/
 ├── C++/                  # versi C++ (lihat C++/README.md)
 ├── src/
-│   └── mindvision_auto_capture.py
+│   ├── mindvision_auto_capture.py
+│   └── mindvision_benchmark.py
 ├── docs/
-│   └── SETUP.md
+│   ├── SETUP.md
+│   └── BENCHMARK.md
 ├── data/
 │   ├── raw/
 │   └── processed/
@@ -90,6 +92,8 @@ python src/mindvision_auto_capture.py
 ```
 
 Tekan `Q` pada jendela preview untuk menghentikan akuisisi.
+
+Benchmark kecepatan tangkap (tanpa simpan gambar, eksposur 3 ms): `python src/mindvision_benchmark.py`. Hasil perbandingan Python vs C++ ada di [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
 ## Konfigurasi capture
 
