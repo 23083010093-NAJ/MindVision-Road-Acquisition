@@ -82,8 +82,8 @@ def main(seconds, exposure_us):
               f"fails={fails} exposure_ms={exposure_ms:.3f} res={width}x{height} "
               f"sdk_total={stat.iTotal} sdk_capture={stat.iCapture} sdk_lost={stat.iLost}")
     finally:
+        mvsdk.CameraUnInit(cam)  # first: a failing destroyAllWindows must not leave the camera locked
         cv2.destroyAllWindows()
-        mvsdk.CameraUnInit(cam)
         if buf:
             mvsdk.CameraAlignFree(buf)
 

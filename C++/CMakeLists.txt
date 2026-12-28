@@ -14,7 +14,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 option(MVROAD_BUILD_TESTS "Build the camera-free unit test for ImageSaver" ON)
 
 # OpenCV: point -DOpenCV_DIR (or the OpenCV_DIR environment variable) at <opencv>/build
-find_package(OpenCV 4 REQUIRED COMPONENTS core imgcodecs imgproc highgui)
+find_package(OpenCV 4 REQUIRED COMPONENTS core imgcodecs imgproc highgui videoio)
 message(STATUS "OpenCV ${OpenCV_VERSION} found in ${OpenCV_DIR}")
 
 # MindVision SDK: point -DMINDVISION_SDK_ROOT at the SDK installation folder
@@ -60,6 +60,23 @@ target_compile_definitions(MindVisionBenchmark PRIVATE NOMINMAX WIN32_LEAN_AND_M
 add_custom_command(TARGET MindVisionBenchmark POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             $<TARGET_RUNTIME_DLLS:MindVisionBenchmark> $<TARGET_FILE_DIR:MindVisionBenchmark>
+    COMMAND_EXPAND_LISTS)
+
+# Slow-motion recorder (rolling buffer in RAM, MP4 written after capture)
+add_executable(MindVisionSlowMotion src/slowmo.cpp src/CameraManager.cpp)
+target_include_directories(MindVisionSlowMotion PRIVATE include)
+target_link_libraries(MindVisionSlowMotion PRIVATE MindVision::SDK ${OpenCV_LIBS})
+target_compile_definitions(MindVisionSlowMotion PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
+    "MVROAD_SAVE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/data/raw\""
+    "MVROAD_OUTPUT_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/outputs\"")
+# MP4 writing needs OpenCV's FFmpeg plugin, which is loaded at run time and not linked
+file(GLOB MVROAD_FFMPEG_DLL "${OpenCV_DIR}/x64/*/bin/opencv_videoio_ffmpeg*_64.dll")
+if(NOT MVROAD_FFMPEG_DLL)
+    message(WARNING "opencv_videoio_ffmpeg*_64.dll tidak ditemukan: MindVisionSlowMotion tidak bisa menulis MP4.")
+endif()
+add_custom_command(TARGET MindVisionSlowMotion POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:MindVisionSlowMotion> ${MVROAD_FFMPEG_DLL} $<TARGET_FILE_DIR:MindVisionSlowMotion>
     COMMAND_EXPAND_LISTS)
 
 if(MVROAD_BUILD_TESTS)

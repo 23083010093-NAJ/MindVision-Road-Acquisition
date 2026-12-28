@@ -11,13 +11,16 @@
     .\scripts\run.ps1
 .EXAMPLE
     .\scripts\run.ps1 -Program MindVisionBenchmark 10   # benchmark 10 detik
+
+.EXAMPLE
+    .\scripts\run.ps1 -Program MindVisionSlowMotion 0.5   # slow motion 5 detik, eksposur 0.5 ms
 #>
 [CmdletBinding(PositionalBinding = $false)]  # extra arguments go to the program, not -SdkRoot
 param(
     [string]$SdkRoot = $(if ($env:MINDVISION_SDK_ROOT) { $env:MINDVISION_SDK_ROOT } else { "C:\Program Files (x86)\MindVision" }),
     [ValidateSet("Release", "Debug")]
     [string]$Config = "Release",
-    [ValidateSet("MindVisionRoadAcquisition", "MindVisionBenchmark")]
+    [ValidateSet("MindVisionRoadAcquisition", "MindVisionBenchmark", "MindVisionSlowMotion")]
     [string]$Program = "MindVisionRoadAcquisition",
     [Parameter(ValueFromRemainingArguments)]
     [string[]]$ProgramArgs

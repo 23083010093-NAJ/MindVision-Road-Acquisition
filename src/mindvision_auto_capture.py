@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 import time
 from datetime import datetime
@@ -6,6 +7,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image
+from PIL.TiffImagePlugin import IFDRational
 
 # ============================================================
 # 1. MINDVISION SDK CONFIGURATION
@@ -94,6 +97,46 @@ def cleanup():
             print("SDK cleanup warning:", error)
 
 
+def first_number(text):
+    """'f/5.6' -> 5.6, '35mm' -> 35.0, '' -> None."""
+    match = re.search(r"\d+(?:[.,]\d+)?", text)
+    return float(match.group().replace(",", ".")) if match else None
+
+
+def save_with_info(path, frame, model, notes, frame_head, taken):
+    """Save JPG with a caption strip on top and EXIF readable in Windows Properties."""
+    exposure_us = frame_head.uiExpTime
+    gain = frame_head.fAnalogGain
+    lines = [
+        f"{model} | {taken:%Y-%m-%d %H:%M:%S.%f} | exp {exposure_us / 1000:.3f} ms | gain {gain:.2f}x",
+        f"Lensa {notes['lens'] or '-'} | Aperture {notes['aperture'] or '-'} | Fokus {notes['focus'] or '-'}",
+    ]
+    # Strip is added above the image so the road pixels themselves stay untouched.
+    strip = np.zeros((22 * len(lines) + 6,) + frame.shape[1:], np.uint8)
+    for i, line in enumerate(lines):
+        cv2.putText(strip, line, (6, 20 + 22 * i), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.45, (255, 255, 255), 1, cv2.LINE_AA)
+    image = np.vstack([strip, frame])
+    if image.ndim == 3:
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+
+    exif = Image.Exif()
+    exif[0x010F] = "MindVision"                          # Make
+    exif[0x0110] = model                                 # Model
+    exif[0x010E] = " | ".join(lines)                     # ImageDescription
+    exif[0x0132] = f"{taken:%Y:%m:%d %H:%M:%S}"          # DateTime
+    sub = exif.get_ifd(0x8769)
+    sub[0x9003] = f"{taken:%Y:%m:%d %H:%M:%S}"           # DateTimeOriginal
+    sub[0x829A] = IFDRational(exposure_us, 1_000_000)    # ExposureTime (s)
+    f_number = first_number(notes["aperture"])
+    if f_number:
+        sub[0x829D] = IFDRational(round(f_number * 10), 10)  # FNumber
+    focal = first_number(notes["lens"])
+    if focal:
+        sub[0x920A] = IFDRational(round(focal * 10), 10)     # FocalLength (mm)
+    Image.fromarray(image).save(path, quality=95, exif=exif)
+
+
 def main():
     global camera_handle, frame_buffer, sdk_initialized
 
@@ -157,6 +200,14 @@ def main():
         frame_buffer = mvsdk.CameraAlignMalloc(buffer_size, 16)
         if not frame_buffer:
             raise RuntimeError("Failed to allocate camera frame buffer.")
+
+        # Lens dials are mechanical; the camera cannot read them.
+        notes = {
+            "lens": input("Lensa (mis. 16mm): ").strip(),
+            "aperture": input("Aperture di dial lensa (mis. f/2.8): ").strip(),
+            "focus": input("Jarak fokus (mis. 1.2m): ").strip(),
+        }
+        model = device.acProductName.decode(errors="replace")
 
         # Continuous acquisition mode.
         mvsdk.CameraSetTriggerMode(camera_handle, 0)
@@ -226,17 +277,15 @@ def main():
             now = time.monotonic()
             if now - last_capture >= CAPTURE_INTERVAL:
                 count += 1
-                timestamp = datetime.now().strftime(
-                    "%Y%m%d_%H%M%S_%f"
-                )
-                filename = f"IMG_{count:05d}_{timestamp}.png"
+                taken = datetime.now()
+                filename = f"IMG_{count:05d}_{taken:%Y%m%d_%H%M%S_%f}.jpg"
                 filepath = SAVE_DIR / filename
 
-                saved = cv2.imwrite(str(filepath), frame)
-                if saved:
+                try:
+                    save_with_info(filepath, frame, model, notes, frame_head, taken)
                     print("Gambar tersimpan:", filepath)
-                else:
-                    print("Gagal menyimpan:", filepath)
+                except OSError as error:
+                    print("Gagal menyimpan:", filepath, error)
 
                 last_capture = now
 

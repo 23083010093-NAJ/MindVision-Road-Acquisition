@@ -22,7 +22,9 @@ Paket ini berisi source code dan dokumentasi. Hasil pada komputer lain dapat ber
 - Live preview menggunakan OpenCV.
 - Penyimpanan citra otomatis berdasarkan interval waktu.
 - Penamaan file berurutan dengan timestamp.
-- Penyimpanan PNG di folder `data/raw` repository.
+- Penyimpanan JPG dengan keterangan kamera (strip di atas foto dan EXIF) di folder `data/raw` repository.
+- GUI web untuk pratinjau, foto, video, dan slow motion.
+- Image stitching video atau foto dengan transformasi affine dan projective.
 
 ## Perangkat dan perangkat lunak
 
@@ -32,7 +34,7 @@ Paket ini berisi source code dan dokumentasi. Hasil pada komputer lain dapat ber
 - Sistem operasi pengembangan: Windows.
 - Python: lingkungan Anaconda Python 3.11 yang digunakan saat pengujian.
 - MindVision Camera SDK dan Python wrapper `mvsdk.py`.
-- OpenCV dan NumPy.
+- OpenCV, NumPy, Pillow, dan Flask.
 
 ## Struktur repository
 
@@ -41,7 +43,12 @@ MindVision-Road-Acquisition/
 ├── C++/                  # versi C++ (lihat C++/README.md)
 ├── src/
 │   ├── mindvision_auto_capture.py
-│   └── mindvision_benchmark.py
+│   ├── mindvision_benchmark.py
+│   ├── mindvision_slowmo.py
+│   ├── web_capture.py
+│   └── stitch.py
+├── tests/
+├── Laporan/              # laporan akhir image stitching
 ├── docs/
 │   ├── SETUP.md
 │   └── BENCHMARK.md
@@ -95,6 +102,12 @@ Tekan `Q` pada jendela preview untuk menghentikan akuisisi.
 
 Benchmark kecepatan tangkap (tanpa simpan gambar, eksposur 3 ms): `python src/mindvision_benchmark.py`. Hasil perbandingan Python vs C++ ada di [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+Video slow motion: `python src/mindvision_slowmo.py [eksposur_ms] [detik]` (default 3 ms, 5 detik). Semua frame direkam ke rolling buffer di RAM, lalu setelah selesai disimpan ke `outputs/slowmo/*.mp4` dan diputar 60 fps (sekitar 5× lebih lambat pada 3 ms, 10× pada 0.5 ms).
+
+GUI web untuk pratinjau dan pengambilan gambar: `python src/web_capture.py`, lalu buka http://127.0.0.1:5000. Eksposur, interval, lensa, aperture, dan jarak fokus diatur dari halaman; tombol **Ambil 1 gambar** dan **Mulai/Berhenti otomatis** menyimpan ke `data/raw/` dengan format yang sama seperti `mindvision_auto_capture.py`. Tombol **Rekam normal** menyimpan video ke `outputs/video/`, dan **Rekam slow motion** ke `outputs/slowmo/`.
+
+Image stitching (affine atau projective, lensa dianggap tanpa distorsi): `python src/stitch.py affine|projective hasil.png video.mp4` atau `... hasil.png foto1.jpg foto2.jpg ...`. Dari video, frame tajam yang saling bertumpuk dipilih otomatis; angka hasilnya disimpan di `hasil.json`. Foto harus berurutan dan bertumpuk sekitar 30-50%; strip keterangan foto kamera dipotong otomatis. Self-check: `python tests/test_stitch.py`. Hasil pengujiannya ada di [laporan akhir](Laporan/Laporan_Akhir_Image_Stitching.pdf).
+
 ## Konfigurasi capture
 
 Di dalam script:
@@ -114,7 +127,7 @@ Secara default, gambar disimpan di:
 data\raw\
 ```
 
-Contoh nama file: `IMG_00001_20261124_034500_123456.png`.
+Contoh nama file: `IMG_00001_20261124_034500_123456.jpg` (JPG quality 95, strip keterangan di atas foto + EXIF di Properties).
 
 Hasil capture tidak dimasukkan ke repository GitHub secara default.
 

@@ -140,6 +140,8 @@ Arsitektur harus konsisten: compiler x64, OpenCV `x64\vc16`, dan `MVCAMSDK_X64.l
 
 Benchmark kecepatan tangkap (tanpa simpan gambar, eksposur 3 ms, preview tiap 20 frame): `.\scripts\run.ps1 -Program MindVisionBenchmark [detik] [eksposur_ms]`. Hasil perbandingan dengan Python ada di [../docs/BENCHMARK.md](../docs/BENCHMARK.md).
 
+Video slow motion (rolling buffer di RAM, disimpan ke MP4 60 fps setelah rekaman selesai): `.\scripts\run.ps1 -Program MindVisionSlowMotion [eksposur_ms] [detik]` (default 3 ms, 5 detik). Hasil di `outputs\slowmo\`.
+
 ## 13. Konfigurasi interval capture
 
 Ubah konstanta di [include/CameraConfig.hpp](include/CameraConfig.hpp), lalu build ulang:
